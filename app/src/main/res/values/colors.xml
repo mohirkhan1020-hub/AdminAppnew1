@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Modern Indigo / Royal Palette -->
+    <color name="colorPrimary">#4F46E5</color>
+    <color name="colorPrimaryDark">#3730A3</color>
+    <color name="colorPrimaryLight">#EEF2FF</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorPrimaryContainer">#E0E7FF</color>
+    <color name="colorOnPrimaryContainer">#1E1B4B</color>
+
+    <!-- Secondary & Accent Colors -->
+    <color name="colorSecondary">#10B981</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+    <color name="colorSecondaryContainer">#D1FAE5</color>
+    <color name="colorOnSecondaryContainer">#064E3B</color>
+    <color name="colorAccent">#10B981</color>
+    <color name="colorAccentLight">#D1FAE5</color>
+
+    <!-- Status & Offline -->
+    <color name="colorOfflineGray">#64748B</color>
+    <color name="colorOfflineBg">#F1F5F9</color>
+
+    <!-- Backgrounds, Surfaces & Outlines -->
+    <color name="colorBackground">#F8FAFC</color>
+    <color name="colorOnBackground">#0F172A</color>
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorOnSurface">#0F172A</color>
+    <color name="colorSurfaceVariant">#F1F5F9</color>
+    <color name="colorOnSurfaceVariant">#64748B</color>
+    <color name="colorOutline">#CBD5E1</color>
+    <color name="colorDivider">#E2E8F0</color>
+
+    <!-- Text Colors -->
+    <color name="colorTextPrimary">#0F172A</color>
+    <color name="colorTextSecondary">#64748B</color>
+    <color name="colorTextHint">#94A3B8</color>
+
+    <!-- Semantic / Alert Colors -->
+    <color name="colorWarningBg">#FEF2F2</color>
+    <color name="colorDanger">#EF4444</color>
+    <color name="colorDangerLight">#FEE2E2</color>
+    <color name="colorError">#EF4444</color>
+    <color name="colorOnError">#FFFFFF</color>
+    <color name="colorErrorContainer">#FEE2E2</color>
+    <color name="colorAmber">#F59E0B</color>
+    <color name="colorAmberLight">#FEF3C7</color>
+    <color name="colorSky">#0EA5E9</color>
+    <color name="colorSkyLight">#E0F2FE</color>
+    <color name="colorPurple">#8B5CF6</color>
+    <color name="colorPurpleLight">#EDE9FE</color>
+</resources>
