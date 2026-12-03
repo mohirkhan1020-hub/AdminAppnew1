@@ -28,6 +28,8 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
@@ -38,6 +40,7 @@ public class LocationMapActivity extends AppCompatActivity {
 
     private WebView mapWebView;
     private TextView tvLocationInfo;
+    private MaterialButton btnRefreshLocation, btnToggleMapLayer;
     private FirebaseHelper firebaseHelper;
 
     private String deviceId = "";
@@ -49,6 +52,7 @@ public class LocationMapActivity extends AppCompatActivity {
     private double selectedZoneLng = 0;
     private boolean isMapLoaded = false;
     private boolean showingRoute = false;
+    private boolean isSatellite = false;
 
     private String pendingLocationJs = null;
     private String pendingZoneJs = null;
@@ -56,40 +60,71 @@ public class LocationMapActivity extends AppCompatActivity {
     private ValueEventListener locationListener;
     private ValueEventListener safeZoneListener;
 
-    private static final String LEAFLET_HTML = "<!DOCTYPE html>\n" +
+    // High-definition Leaflet Map with Google HD Tiles + Retina + Street/Satellite switching
+    private static final String HD_LEAFLET_HTML = "<!DOCTYPE html>\n" +
             "<html>\n" +
             "<head>\n" +
             "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\" />\n" +
             "  <link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\" />\n" +
             "  <script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>\n" +
             "  <style>\n" +
-            "    body, html, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #f0f0f0; }\n" +
-            "    .leaflet-control-attribution { font-size: 9px; }\n" +
+            "    body, html, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #e2e8f0; }\n" +
+            "    .leaflet-control-attribution { font-size: 8px; }\n" +
+            "    .child-pulse {\n" +
+            "      background: #2563EB;\n" +
+            "      border-radius: 50%;\n" +
+            "      border: 3px solid #FFFFFF;\n" +
+            "      box-shadow: 0 0 14px rgba(37,99,235,0.7);\n" +
+            "    }\n" +
             "  </style>\n" +
             "</head>\n" +
             "<body>\n" +
             "  <div id=\"map\"></div>\n" +
             "  <script>\n" +
-            "    var map = L.map('map', { zoomControl: false }).setView([23.8103, 90.4125], 14);\n" +
+            "    var map = L.map('map', { zoomControl: false }).setView([23.8103, 90.4125], 15);\n" +
             "    L.control.zoom({ position: 'bottomright' }).addTo(map);\n" +
             "\n" +
-            "    L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {\n" +
-            "      maxZoom: 20,\n" +
-            "      subdomains: ['mt0', 'mt1', 'mt2', 'mt3']\n" +
+            "    var streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&scale=2', {\n" +
+            "      maxZoom: 21, tileSize: 512, zoomOffset: -1\n" +
             "    }).addTo(map);\n" +
             "\n" +
+            "    var satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&scale=2', {\n" +
+            "      maxZoom: 21, tileSize: 512, zoomOffset: -1\n" +
+            "    });\n" +
+            "\n" +
+            "    function setMapMode(sat) {\n" +
+            "      if (sat) {\n" +
+            "        map.removeLayer(streetLayer);\n" +
+            "        satLayer.addTo(map);\n" +
+            "      } else {\n" +
+            "        map.removeLayer(satLayer);\n" +
+            "        streetLayer.addTo(map);\n" +
+            "      }\n" +
+            "    }\n" +
+            "\n" +
             "    var childMarker = null;\n" +
+            "    var accCircle = null;\n" +
             "    var pinMarker = null;\n" +
             "    var safeZoneCircle = null;\n" +
             "    var routePolyline = null;\n" +
             "\n" +
-            "    function updateChildLocation(lat, lng, name) {\n" +
+            "    function updateChildLocation(lat, lng, acc, name) {\n" +
+            "      var icon = L.divIcon({ className: 'child-pulse', iconSize: [18, 18], iconAnchor: [9, 9] });\n" +
             "      if (!childMarker) {\n" +
-            "        childMarker = L.marker([lat, lng]).addTo(map).bindPopup('<b>' + name + '</b>').openPopup();\n" +
+            "        childMarker = L.marker([lat, lng], { icon: icon }).addTo(map).bindPopup('<b>' + name + '</b>').openPopup();\n" +
             "        map.setView([lat, lng], 16);\n" +
             "      } else {\n" +
             "        childMarker.setLatLng([lat, lng]);\n" +
             "        childMarker.getPopup().setContent('<b>' + name + '</b>');\n" +
+            "        map.panTo([lat, lng]);\n" +
+            "      }\n" +
+            "      if (acc && acc > 5) {\n" +
+            "        if (!accCircle) {\n" +
+            "          accCircle = L.circle([lat, lng], { radius: acc, color: '#3B82F6', fillColor: '#3B82F6', fillOpacity: 0.15, weight: 1 }).addTo(map);\n" +
+            "        } else {\n" +
+            "          accCircle.setLatLng([lat, lng]);\n" +
+            "          accCircle.setRadius(acc);\n" +
+            "        }\n" +
             "      }\n" +
             "    }\n" +
             "\n" +
@@ -99,8 +134,9 @@ public class LocationMapActivity extends AppCompatActivity {
             "        safeZoneCircle = L.circle([lat, lng], {\n" +
             "          color: '#10B981',\n" +
             "          fillColor: '#10B981',\n" +
-            "          fillOpacity: 0.2,\n" +
-            "          radius: radiusMeters\n" +
+            "          fillOpacity: 0.22,\n" +
+            "          radius: radiusMeters,\n" +
+            "          weight: 2\n" +
             "        }).addTo(map);\n" +
             "      }\n" +
             "    }\n" +
@@ -108,7 +144,7 @@ public class LocationMapActivity extends AppCompatActivity {
             "    function setRoute(pointsJson) {\n" +
             "      if (routePolyline) { map.removeLayer(routePolyline); routePolyline = null; }\n" +
             "      if (pointsJson && pointsJson.length > 0) {\n" +
-            "        routePolyline = L.polyline(pointsJson, { color: '#4F46E5', weight: 5 }).addTo(map);\n" +
+            "        routePolyline = L.polyline(pointsJson, { color: '#6366F1', weight: 5, opacity: 0.85 }).addTo(map);\n" +
             "        map.fitBounds(routePolyline.getBounds(), { padding: [40, 40] });\n" +
             "      }\n" +
             "    }\n" +
@@ -142,6 +178,8 @@ public class LocationMapActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         tvLocationInfo = findViewById(R.id.tvLocationInfo);
+        btnRefreshLocation = findViewById(R.id.btnRefreshLocation);
+        btnToggleMapLayer = findViewById(R.id.btnToggleMapLayer);
         MaterialButton btnSetSafeZone = findViewById(R.id.btnSetSafeZone);
         MaterialButton btnToggleRoute = findViewById(R.id.btnToggleRoute);
         mapWebView = findViewById(R.id.mapWebView);
@@ -178,15 +216,36 @@ public class LocationMapActivity extends AppCompatActivity {
             }
         }, "AndroidBridge");
 
-        mapWebView.loadDataWithBaseURL("https://maps.google.com", LEAFLET_HTML, "text/html", "UTF-8", null);
+        mapWebView.loadDataWithBaseURL("https://maps.google.com", HD_LEAFLET_HTML, "text/html", "UTF-8", null);
 
         tvLocationInfo.setOnClickListener(v -> openExternalMaps());
+
+        btnRefreshLocation.setOnClickListener(v -> triggerInstantLocationRefresh());
+
+        btnToggleMapLayer.setOnClickListener(v -> {
+            isSatellite = !isSatellite;
+            btnToggleMapLayer.setText(isSatellite ? "🗺️ Streets" : "🛰️ Satellite");
+            if (isMapLoaded) {
+                mapWebView.evaluateJavascript("setMapMode(" + isSatellite + ");", null);
+            }
+        });
 
         btnSetSafeZone.setOnClickListener(v -> showSafeZoneDialog());
         btnToggleRoute.setOnClickListener(v -> toggleHistoryRoute(btnToggleRoute));
 
         listenToChildLocation();
         listenToSafeZone();
+    }
+
+    private void triggerInstantLocationRefresh() {
+        btnRefreshLocation.setEnabled(false);
+        Toast.makeText(this, "Requesting fresh location from child phone...", Toast.LENGTH_SHORT).show();
+        FirebaseDatabase.getInstance().getReference("commands")
+                .child(deviceId).child("refreshLocation").setValue(ServerValue.TIMESTAMP);
+
+        btnRefreshLocation.postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed()) btnRefreshLocation.setEnabled(true);
+        }, 3500L);
     }
 
     private void openExternalMaps() {
@@ -223,10 +282,13 @@ public class LocationMapActivity extends AppCompatActivity {
                 Object latObj = snapshot.child("lat").getValue();
                 Object lngObj = snapshot.child("lng").getValue();
                 Object timeObj = snapshot.child("time").getValue();
+                Object accObj = snapshot.child("accuracy").getValue();
                 if (!(latObj instanceof Number) || !(lngObj instanceof Number)) return;
 
                 childLat = ((Number) latObj).doubleValue();
                 childLng = ((Number) lngObj).doubleValue();
+                float acc = accObj instanceof Number ? ((Number) accObj).floatValue() : 10f;
+
                 if (selectedZoneLat == 0 && selectedZoneLng == 0) {
                     selectedZoneLat = childLat;
                     selectedZoneLng = childLng;
@@ -234,13 +296,13 @@ public class LocationMapActivity extends AppCompatActivity {
 
                 long time = timeObj instanceof Number ? ((Number) timeObj).longValue() : System.currentTimeMillis();
                 String safeName = deviceName.replace("'", "");
-                String js = String.format(Locale.US, "updateChildLocation(%f, %f, '%s');", childLat, childLng, safeName);
+                String js = String.format(Locale.US, "updateChildLocation(%f, %f, %f, '%s');", childLat, childLng, acc, safeName);
                 runJsSafely(js, true);
 
                 CharSequence rel = DateUtils.getRelativeTimeSpanString(
                         time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
                 tvLocationInfo.setText(String.format(Locale.US,
-                        "📍 %.5f, %.5f  •  %s (Tap for Google Maps App)", childLat, childLng, rel));
+                        "📍 %.5f, %.5f (±%.0fm) • %s", childLat, childLng, acc, rel));
             }
 
             @Override public void onCancelled(@NonNull DatabaseError error) {}
