@@ -456,19 +456,19 @@ public class FirebaseHelper {
     }
 
     public void listenToLiveStream(String deviceId, String channel, ValueEventListener listener) {
-        rootRef.child("liveStream").child(deviceId).child(channel).addValueEventListener(listener);
+        rootRef.child("devices").child(deviceId).child("liveStream").child(channel).addValueEventListener(listener);
     }
 
     public void removeLiveStreamListener(String deviceId, String channel, ValueEventListener listener) {
-        rootRef.child("liveStream").child(deviceId).child(channel).removeEventListener(listener);
+        rootRef.child("devices").child(deviceId).child("liveStream").child(channel).removeEventListener(listener);
     }
 
     public void listenToLiveStatus(String deviceId, String channel, ValueEventListener listener) {
-        rootRef.child("liveStream").child(deviceId).child(channel + "_status").addValueEventListener(listener);
+        rootRef.child("devices").child(deviceId).child("liveStream").child(channel + "_status").addValueEventListener(listener);
     }
 
     public void removeLiveStatusListener(String deviceId, String channel, ValueEventListener listener) {
-        rootRef.child("liveStream").child(deviceId).child(channel + "_status").removeEventListener(listener);
+        rootRef.child("devices").child(deviceId).child("liveStream").child(channel + "_status").removeEventListener(listener);
     }
 
     // ==================== LOCATION & GEOFENCE ====================
