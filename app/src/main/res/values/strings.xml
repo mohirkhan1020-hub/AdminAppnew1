@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Parent Guard</string>
+    <string name="splash_subtitle">Parental Control Admin</string>
+
+    <!-- Auth -->
+    <string name="login_title">Parent Login</string>
+    <string name="login_subtitle">Sign in to manage your children\'s devices</string>
+    <string name="hint_name">Full Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_forgot_password">Forgot Password?</string>
+    <string name="link_signup">নতুন? Sign Up</string>
+    <string name="signup_title">Create Parent Account</string>
+    <string name="btn_create_account">Create Account</string>
+    <string name="err_empty_fields">Please fill in all fields</string>
+    <string name="err_password_mismatch">Passwords do not match</string>
+    <string name="err_password_short">Password must be at least 6 characters</string>
+    <string name="msg_reset_sent">Password reset email sent!</string>
+
+    <!-- Device List & Add Device -->
+    <string name="my_children">My Children</string>
+    <string name="btn_add">+ Add</string>
+    <string name="no_devices_title">কোনো ডিভাইস নেই</string>
+    <string name="no_devices_desc">শিশুর ফোন যুক্ত করতে উপরের + Add বাটনে ট্যাপ করুন</string>
+    <string name="status_online">Online 🟢</string>
+    <string name="status_offline">Offline ⚪</string>
+    <string name="last_seen_prefix">Last seen: %1$s</string>
+    <string name="never_seen">Never</string>
+    <string name="just_now">Just now</string>
+
+    <string name="add_device_title">Add Child Device</string>
+    <string name="add_device_instruction">শিশুর ফোনে এই ৬-ডিজিট কোড দিন</string>
+    <string name="btn_copy_code">Copy Code</string>
+    <string name="msg_code_copied">Code copied to clipboard</string>
+    <string name="countdown_format">Expires in %1$ds</string>
+    <string name="code_expired">Code expired! Tap to regenerate</string>
+    <string name="btn_regenerate">Generate New Code</string>
+    <string name="waiting_for_child">Waiting for child device...</string>
+    <string name="msg_child_linked">Child device connected successfully!</string>
+
+    <!-- Dashboard & Bottom Nav -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_alerts">Alerts</string>
+
+    <string name="action_lock_now">🔒 Lock Now</string>
+    <string name="action_time_limit">⏱️ Set Time Limit</string>
+    <string name="action_block_apps">🚫 Block Apps</string>
+    <string name="action_view_report">📊 View Report</string>
+    <string name="msg_lock_sent">Remote lock command sent!</string>
+    <string name="confirm_lock_title">Lock Device Now?</string>
+    <string name="confirm_lock_msg">This will immediately lock %1$s.</string>
+
+    <!-- App Control -->
+    <string name="search_apps_hint">Search installed apps...</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="msg_blocklist_saved">Blocklist updated!</string>
+    <string name="no_apps_found">No apps synced from child device yet.</string>
+
+    <!-- Time Limit & Sleep Schedule -->
+    <string name="daily_limit_title">Daily Screen Time Limit</string>
+    <string name="minutes_unit">%1$d min</string>
+    <string name="unlimited_label">0 min (Unlimited)</string>
+    <string name="sleep_schedule_title">Sleep / Study Schedule</string>
+    <string name="sleep_start_label">Start Time</string>
+    <string name="sleep_end_label">End Time</string>
+    <string name="btn_save">Save</string>
+    <string name="msg_schedule_saved">Time limit &amp; schedule saved!</string>
+
+    <!-- Reports -->
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_custom">Custom</string>
+    <string name="chart_app_usage">App Usage Breakdown</string>
+    <string name="chart_weekly_total">Last 7 Days Screen Time (min)</string>
+    <string name="no_usage_data">No usage data for this date</string>
+
+    <!-- Alerts -->
+    <string name="no_alerts_title">No alerts yet</string>
+    <string name="no_alerts_desc">Important activity alerts from child device will appear here.</string>
+    <string name="msg_alert_dismissed">Alert dismissed</string>
+
+    <!-- Settings & FCM -->
+    <string name="settings_title">Settings</string>
+    <string name="change_pin_title">Change Bypass PIN (4-Digit)</string>
+    <string name="hint_new_pin">Enter 4-digit PIN</string>
+    <string name="btn_update_pin">Update PIN</string>
+    <string name="err_invalid_pin">PIN must be exactly 4 digits</string>
+    <string name="msg_pin_updated">Bypass PIN updated!</string>
+    <string name="account_info_title">Parent Account</string>
+    <string name="btn_logout">Logout</string>
+    <string name="about_title">About Parent Guard</string>
+    <string name="about_desc">Parent Guard Admin App v2.0\nManages connected Child Guard devices via Firebase.</string>
+    <string name="fcm_channel_name">Child Activity Alerts</string>
+
+    <!-- Phase 1 Pro Features -->
+    <string name="dialog_app_options_title">App Controls: %1$s</string>
+    <string name="label_daily_app_limit">Daily App Limit in Minutes (0 = No Limit)</string>
+    <string name="cb_mark_study_app">Study App (2 min study = 1 min bonus time)</string>
+    <string name="multi_schedule_title">Extra Weekly Schedules</string>
+    <string name="btn_add_schedule">+ Add Schedule Slot</string>
+    <string name="anti_tamper_title">Anti-Tamper Security Guard</string>
+    <string name="sw_guard_settings">Protect Settings, Accessibility &amp; Uninstall</string>
+    <string name="sw_guard_playstore">Lock Play Store (PIN Required)</string>
+    <string name="sw_auto_lock_new">Auto-Lock Newly Installed Apps</string>
+    <string name="request_pending_title">Time Request: %1$s</string>
+    <string name="btn_approve_15">Approve +15m</string>
+    <string name="btn_reject">Reject</string>
+    <string name="msg_request_approved">Approved +15 minutes!</string>
+    <string name="msg_request_rejected">Request rejected</string>
+
+    <!-- Phase 2 Location, Siren & Telemetry -->
+    <string name="action_ring_siren">🔊 Ring Siren</string>
+    <string name="action_live_location">📍 Live Map &amp; Zone</string>
+    <string name="msg_siren_sent">Loud siren activated on child phone!</string>
+    <string name="telemetry_format">🔋 %1$d%% %2$s  •  📶 %3$s</string>
+    <string name="telemetry_unknown">Waiting for device battery &amp; network info...</string>
+    <string name="map_title">Live Location &amp; Safe Zone</string>
+    <string name="btn_set_safe_zone">Set Safe Zone Here</string>
+    <string name="btn_toggle_route">Today\'s Route</string>
+    <string name="msg_safe_zone_saved">Safe Zone saved!</string>
+    <string name="no_location_yet">Waiting for GPS location from child phone...</string>
+    <string name="dialog_safe_zone_title">Configure Safe Zone</string>
+    <string name="hint_zone_name">Zone Name (e.g. Home / School)</string>
+    <string name="hint_zone_radius">Radius in Meters (e.g. 200)</string>
+</resources>
