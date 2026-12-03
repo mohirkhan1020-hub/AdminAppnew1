@@ -1,0 +1,2 @@
+-keep class com.example.adminapp.models.** { *; }
+-keep class com.github.mikephil.charting.** { *; }
