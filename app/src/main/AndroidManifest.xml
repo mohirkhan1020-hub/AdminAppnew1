@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AdminApp"
+        tools:targetApi="34">
+
+        <activity
+            android:name=".activities.SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".activities.LoginActivity" android:exported="false" />
+        <activity android:name=".activities.SignupActivity" android:exported="false" />
+        <activity android:name=".activities.DeviceListActivity" android:exported="false" />
+        <activity android:name=".activities.AddDeviceActivity" android:exported="false" />
+        <activity android:name=".activities.DashboardActivity" android:exported="false" />
+        <activity android:name=".activities.LocationMapActivity" android:exported="false" />
+        <activity android:name=".activities.SettingsActivity" android:exported="false" />
+
+        <!-- AirDroid-Style Monitoring & Control Activities -->
+        <activity android:name=".activities.ChatMonitorActivity" android:exported="false" />
+        <activity android:name=".activities.ChatDetailActivity" android:exported="false" />
+        <activity android:name=".activities.WebSafetyActivity" android:exported="false" />
+        <activity android:name=".activities.CallMonitorActivity" android:exported="false" />
+        <activity android:name=".activities.YoutubeMonitorActivity" android:exported="false" />
+
+        <service
+            android:name=".services.FCMService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+    
+        <activity
+            android:name=".activities.RemoteCameraActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ScreenMirrorActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.OneWayAudioActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.TodaysEventsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.NotificationsMonitorActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SocialAlertsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.FlaggedImagesActivity"
+            android:exported="false" />
+    </application>
+</manifest>
