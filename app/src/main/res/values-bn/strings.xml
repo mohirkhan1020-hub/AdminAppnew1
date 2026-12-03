@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">প্যারেন্ট গার্ড</string>
+    <string name="splash_subtitle">প্যারেন্টাল কন্ট্রোল অ্যাডমিন</string>
+    <string name="login_title">প্যারেন্ট লগইন</string>
+    <string name="login_subtitle">শিশুর ডিভাইস নিয়ন্ত্রণ করতে সাইন ইন করুন</string>
+    <string name="hint_name">পুরো নাম</string>
+    <string name="hint_email">ইমেইল ঠিকানা</string>
+    <string name="hint_password">পাসওয়ার্ড</string>
+    <string name="hint_confirm_password">পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="btn_login">লগইন</string>
+    <string name="btn_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
+    <string name="link_signup">নতুন? Sign Up করুন</string>
+    <string name="signup_title">নতুন অ্যাকাউন্ট তৈরি</string>
+    <string name="btn_create_account">অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="my_children">আমার সন্তানেরা</string>
+    <string name="btn_add">+ যুক্ত করুন</string>
+    <string name="no_devices_title">কোনো ডিভাইস নেই</string>
+    <string name="no_devices_desc">শিশুর ফোন যুক্ত করতে উপরের + বাটনে ট্যাপ করুন</string>
+    <string name="add_device_title">শিশুর ফোন যুক্ত করুন</string>
+    <string name="add_device_instruction">শিশুর ফোনে এই ৬-ডিজিট কোড দিন</string>
+    <string name="btn_copy_code">কোড কপি করুন</string>
+    <string name="waiting_for_child">শিশুর ফোনের সংযোগের অপেক্ষায়...</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_apps">অ্যাপস</string>
+    <string name="nav_reports">রিপোর্ট</string>
+    <string name="nav_alerts">অ্যালার্ট</string>
+    <string name="btn_save_changes">পরিবর্তন সেভ করুন</string>
+    <string name="daily_limit_title">দৈনিক স্ক্রিন টাইম লিমিট</string>
+    <string name="sleep_schedule_title">ঘুম ও পড়ার শিডিউল</string>
+    <string name="btn_save">সেভ করুন</string>
+    <string name="settings_title">সেটিংস</string>
+    <string name="btn_logout">লগআউট</string>
+</resources>
