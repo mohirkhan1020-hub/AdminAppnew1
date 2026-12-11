@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -34,8 +35,21 @@ public class FirebaseHelper {
     private final FirebaseAuth auth;
     private final DatabaseReference rootRef;
 
+    public static class EmailChildOption {
+        public final String email;
+        public final String deviceId;
+        public final String deviceName;
+
+        public EmailChildOption(String email, String deviceId, String deviceName) {
+            this.email = email;
+            this.deviceId = deviceId;
+            this.deviceName = deviceName;
+        }
+    }
+
     public interface SimpleCallback { void onComplete(boolean success, @Nullable String message); }
     public interface LinkCodeCallback { void onCodeGenerated(String code, String deviceId); void onError(String message); }
+    public interface EmailOptionsCallback { void onLoaded(List<EmailChildOption> options); }
     public interface ChildrenCallback { void onLoaded(List<ChildDevice> devices); void onError(String message); }
     public interface AppsCallback { void onLoaded(List<AppInfo> apps); void onError(String message); }
     public interface SettingsCallback { void onLoaded(int dailyLimitMin, String sleepStart, String sleepEnd, String pin); }
@@ -350,7 +364,6 @@ public class FirebaseHelper {
                 .addOnSuccessListener(u -> callback.onComplete(true, null))
                 .addOnFailureListener(e -> callback.onComplete(false, e.getMessage()));
     }
-
     public void listenToTimeRequests(String deviceId, ValueEventListener listener) {
         rootRef.child("requests").child(deviceId).addValueEventListener(listener);
     }
@@ -615,6 +628,87 @@ public class FirebaseHelper {
 
     public void deleteFlaggedImage(String deviceId, String date, String itemId) {
         rootRef.child("devices").child(deviceId).child("flaggedImages").child(date).child(itemId).removeValue();
+    }
+
+    // ==================== CONNECT CHILD BY EMAIL ====================
+
+    public void fetchAvailableEmailAccounts(EmailOptionsCallback callback) {
+        rootRef.child("linkCodes").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<EmailChildOption> list = new ArrayList<>();
+                for (DataSnapshot c : snapshot.getChildren()) {
+                    String key = c.getKey();
+                    if (key != null && key.startsWith("email_")) {
+                        String email = c.child("email").getValue(String.class);
+                        String devId = c.child("deviceId").getValue(String.class);
+                        String devName = c.child("deviceName").getValue(String.class);
+                        if (!TextUtils.isEmpty(email) && !TextUtils.isEmpty(devId)) {
+                            list.add(new EmailChildOption(
+                                    email, devId, devName != null ? devName : "Child Phone"));
+                        }
+                    }
+                }
+                callback.onLoaded(list);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onLoaded(new ArrayList<>());
+            }
+        });
+    }
+
+    public void connectChildByEmail(String rawEmail, SimpleCallback callback) {
+        String uid = getCurrentUid();
+        if (TextUtils.isEmpty(uid)) {
+            callback.onComplete(false, "Parent account not logged in");
+            return;
+        }
+        String email = rawEmail != null ? rawEmail.trim().toLowerCase(Locale.US) : "";
+        if (TextUtils.isEmpty(email)) {
+            callback.onComplete(false, "Please enter child email");
+            return;
+        }
+
+        String lookupKey = "email_" + sanitizePackageKey(email);
+        rootRef.child("linkCodes").child(lookupKey)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (!snapshot.exists()) {
+                            callback.onComplete(false, "No ChildApp account found with: " + email);
+                            return;
+                        }
+                        String deviceId = snapshot.child("deviceId").getValue(String.class);
+                        String deviceName = snapshot.child("deviceName").getValue(String.class);
+                        if (TextUtils.isEmpty(deviceId)) {
+                            callback.onComplete(false, "Invalid child device record");
+                            return;
+                        }
+
+                        Map<String, Object> devUpdates = new HashMap<>();
+                        devUpdates.put("parentId", uid);
+                        devUpdates.put("linked", true);
+                        devUpdates.put("childEmail", email);
+                        if (!TextUtils.isEmpty(deviceName)) {
+                            devUpdates.put("deviceName", deviceName);
+                        }
+
+                        rootRef.child("devices").child(deviceId).updateChildren(devUpdates)
+                                .addOnSuccessListener(u -> {
+                                    rootRef.child("users").child(uid).child("children").child(deviceId).setValue(true);
+                                    rootRef.child("linkCodes").child(lookupKey).child("parentId").setValue(uid);
+                                    callback.onComplete(true, deviceId);
+                                })
+                                .addOnFailureListener(e -> callback.onComplete(false, e.getMessage()));
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onComplete(false, error.getMessage());
+                    }
+                });
     }
 
     public static String sanitizePackageKey(String packageName) {
